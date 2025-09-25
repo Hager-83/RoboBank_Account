@@ -1,0 +1,48 @@
+
+#include <iostream>
+#include "account.hpp"
+using namespace std;
+
+int main() {
+    cout << "\n----> Checking Account with Fee.\n"<<endl;
+    AccountSettings chk_settings = {AccountType::checking, 0.00, 150};
+    Account A("CHK-001", chk_settings, 0);  // start balance = 0
+
+    A.deposit(100000, 20250101100000);   
+    A.withdrawal(25000, 20250102120000);    
+    A.charge_fee(1500, 20250104180000);      
+
+    cout << "Balance: " << A.balance_cents() << endl;
+    cout << "Audit size: " << A.audit_size() << endl;
+
+
+    cout << "\n----> Savings interest.\n"<<endl;;
+    AccountSettings sav_settings = {AccountType::savings, 0.05, 0};
+    Account S("SAV-010", sav_settings, 500000); // start balance = 5000.00
+
+    S.post_simple_interest(31, 365, 20250131235959);
+    cout << "Balance: " << S.balance_cents() << endl;
+
+    cout << "\n---->  Apply prebuilt records.\n"<<endl;
+    TxRecord t1 = { TxKind::deposit,    100000, 20250101100000, "payroll" };
+    TxRecord t2 = { TxKind::withdrawal, 25000,  20250102120000, "atm" };
+    TxRecord t3 = { TxKind::fee,        1500,   20250104180000, "monthly" };
+
+    Account A2("CHK-002", chk_settings, 0);
+    A2.apply(t1);
+    A2.apply(t2);
+    A2.apply(t3);
+
+    cout << "Balance: " << A2.balance_cents() << endl;
+    cout << "Audit size: " << A2.audit_size() << endl;
+
+
+    cout << "\n----> Audit Capacity.\n"<<endl;
+    Account B("CHK-003", chk_settings, 0);
+    for (int i = 0; i < 260; i++) {
+        B.deposit(100, 20250101000000);
+    }
+
+    cout << "Audit size: " << B.audit_size() <<endl<<endl;
+    return 0;
+}
